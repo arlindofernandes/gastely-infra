@@ -14,4 +14,4 @@ The planned Docker Compose V2 setup will initially build from local application 
 
 ## Development status
 
-Repository setup is in progress. The infrastructure and service startup configuration have not yet been implemented. Existing environments and data require explicit consideration before any migration or reuse.
+Compose defines two independent PostgreSQL instances and a dedicated Redis instance. The applications and gateway are not integrated yet. See [architecture](docs/architecture.md) for setup, security limitations, topology, and outstanding decisions.
