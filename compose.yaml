@@ -1,6 +1,42 @@
 name: gastely-infra
 
 services:
+  auth-service:
+    build:
+      context: ${AUTH_BUILD_CONTEXT:-../../authservice}
+      dockerfile: Dockerfile
+    image: gastely-infra-auth-service:local
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://auth-postgres:5432/${AUTH_DB_NAME:?AUTH_DB_NAME is required}
+      DB_USER: ${AUTH_DB_USER:?AUTH_DB_USER is required}
+      DB_PASSWORD: ${AUTH_DB_PASSWORD:?AUTH_DB_PASSWORD is required}
+      REDIS_HOST: auth-redis
+      REDIS_PORT: "6379"
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:?JWT_PRIVATE_KEY is required}
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
+      JWT_ISSUER: ${JWT_ISSUER:?JWT_ISSUER is required}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:?JWT_AUDIENCE is required}
+      JWT_KEY_ID: ${JWT_KEY_ID:?JWT_KEY_ID is required}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:?JWT_EXPIRATION is required}
+      ADMIN_REGISTRATION_TOKEN: ${ADMIN_REGISTRATION_TOKEN:?ADMIN_REGISTRATION_TOKEN is required}
+      MANAGEMENT_TRACING_EXPORT_OTLP_ENABLED: "false"
+      MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED: "false"
+      TRACING_SAMPLING_PROBABILITY: "1.0"
+    depends_on:
+      auth-postgres:
+        condition: service_healthy
+      auth-redis:
+        condition: service_healthy
+    networks: [edge, auth-data, auth-cache]
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--max-time", "5", "http://localhost:8080/actuator/health/readiness"]
+      interval: 10s
+      timeout: 7s
+      retries: 6
+      start_period: 90s
+
   auth-postgres:
     image: postgres:16.16-alpine3.24
     restart: unless-stopped

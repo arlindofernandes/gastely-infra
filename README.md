@@ -14,4 +14,4 @@ The planned Docker Compose V2 setup will initially build from local application 
 
 ## Development status
 
-Compose defines two independent PostgreSQL instances and a dedicated Redis instance. The applications and gateway are not integrated yet. See [architecture](docs/architecture.md) for setup, security limitations, topology, and outstanding decisions.
+Compose defines AuthService, two independent PostgreSQL instances and a dedicated Redis instance. Card Service, Web and the gateway are not integrated yet. AuthService is built from its local repository with the `prod` profile and internal readiness checks. See [architecture](docs/architecture.md) for configuration, startup, security limitations and outstanding decisions.
